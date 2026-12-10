@@ -1,0 +1,191 @@
+@model ReservaViewModel
+@using Arena.Domain.Entities
+@using Arena.Domain.Enums
+@using System.Globalization
+@{
+    var editando = ViewContext.RouteData.Values["action"]?.ToString() == "Editar";
+    var reservaId = ViewContext.RouteData.Values["id"];
+    var quadras = (IReadOnlyList<Quadra>)ViewData["QuadrasParaResumo"]!;
+    var quadraSelecionada = quadras.FirstOrDefault(quadra => quadra.Id == Model.QuadraId);
+    var imagemPadrao = quadraSelecionada?.Tipo switch
+    {
+        TipoQuadra.Futsal => Url.Content("~/images/court-central.png"),
+        TipoQuadra.BeachTennis => Url.Content("~/images/court-arena-areia.png"),
+        _ => Url.Content("~/images/court-linha-3.png")
+    };
+    var imagemInicial = quadraSelecionada?.ImagemUrl ?? imagemPadrao;
+    ViewData["Title"] = editando ? "Editar reserva" : "Nova reserva";
+}
+<section class="reservation-page-content reservation-secondary-page" aria-labelledby="reservation-form-page-title">
+    <header class="reservation-intro">
+        <p class="reservation-eyebrow"><span aria-hidden="true"></span> Central de reservas</p>
+        <div class="reservation-intro-row">
+            <h1 id="reservation-form-page-title">@(editando ? "Ajuste os detalhes da partida." : "Sua próxima partida começa aqui.")</h1>
+            <p>@(editando ? "Atualize a quadra, a data ou o horário da sua reserva." : "Escolha a quadra e o horário. Confira os detalhes antes de confirmar.")</p>
+        </div>
+        <div class="reservation-intro-divider"></div>
+    </header>
+
+    @if (quadras.Count == 0)
+    {
+        <div class="reservation-inline-empty reservation-empty-page" role="status">
+            <h2>Nenhuma quadra disponível para reserva</h2>
+            <p>Cadastre uma quadra ativa para escolher um horário e marcar sua partida.</p>
+            <a asp-controller="Quadras" asp-action="Index" class="reservation-button reservation-button-dark">Ver quadras <span aria-hidden="true">→</span></a>
+        </div>
+    }
+    else
+    {
+        <form method="post"
+              asp-action="@(editando ? "Editar" : "Criar")"
+              asp-route-id="@reservaId"
+              class="reservation-secondary-form">
+            <div class="reservation-secondary-card">
+                <div asp-validation-summary="ModelOnly" class="reservation-validation-summary" role="alert"></div>
+                <div class="reservation-step-heading">
+                    <span class="reservation-step-number">@(editando ? "✎" : "1")</span>
+                    <div>
+                        <p>@(editando ? "Editar reserva" : "Primeiro passo")</p>
+                        <h2>@(editando ? "Detalhes da partida" : "Monte sua reserva")</h2>
+                    </div>
+                </div>
+                <div class="reservation-divider"></div>
+
+                <div class="reservation-form-field">
+                    <label asp-for="QuadraId">Escolha a quadra</label>
+                    <div class="reservation-input-wrap">
+                        <img src="~/images/court-lines.svg" alt="" width="18" height="18" />
+                        <select asp-for="QuadraId" class="reservation-select" aria-describedby="court-help">
+                            <option value="">Escolha uma quadra</option>
+                            @foreach (var quadra in quadras)
+                            {
+                                <option value="@quadra.Id"
+                                        data-name="@quadra.Nome"
+                                        data-type="@quadra.Tipo.Nome()"
+                                        data-price="@quadra.PrecoHora.ToString(CultureInfo.InvariantCulture)"
+                                        data-image="@(quadra.ImagemUrl ?? (quadra.Tipo switch
+                                                  {
+                                                      TipoQuadra.Futsal => Url.Content("~/images/court-central.png"),
+                                                      TipoQuadra.BeachTennis => Url.Content("~/images/court-arena-areia.png"),
+                                                      _ => Url.Content("~/images/court-linha-3.png")
+                                                  }))"
+                                        data-image-alt="@(quadra.ImagemUrl is not null ? $"Foto da quadra {quadra.Nome}" : $"Imagem ilustrativa para {quadra.Nome}")">
+                                    @quadra.Nome · @quadra.Tipo.Nome() · @quadra.PrecoHora.ToString("C")/h@(quadra.Ativa ? "" : " · inativa")
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <small id="court-help" class="reservation-form-hint">O valor final considera a duração escolhida.</small>
+                    <span asp-validation-for="QuadraId" class="reservation-field-error"></span>
+                </div>
+
+                <div class="reservation-divider"></div>
+                <div class="reservation-when-heading">
+                    <h3>Quando você quer jogar?</h3>
+                    <label class="reservation-duration">
+                        <span>Duração:</span>
+                        <input asp-for="DuracaoHoras" type="number" min="1" step="1" aria-label="Duração em horas" />
+                        <span>h</span>
+                    </label>
+                </div>
+                <div class="reservation-date-time">
+                    <div class="reservation-form-field">
+                        <label asp-for="Data">Data da reserva</label>
+                        <div class="reservation-input-wrap">
+                            <img src="~/images/icon-calendar.svg" alt="" width="18" height="18" />
+                            <input asp-for="Data" type="date" />
+                        </div>
+                        <span asp-validation-for="Data" class="reservation-field-error"></span>
+                    </div>
+                    <div class="reservation-form-field">
+                        <label asp-for="Hora">Horário de início</label>
+                        <div class="reservation-input-wrap">
+                            <img src="~/images/icon-clock.svg" alt="" width="18" height="18" />
+                            <input asp-for="Hora" type="time" />
+                        </div>
+                        <span asp-validation-for="Hora" class="reservation-field-error"></span>
+                    </div>
+                </div>
+                <div class="reservation-form-field reservation-name-field">
+                    <label asp-for="NomeCliente">Nome do responsável</label>
+                    <div class="reservation-input-wrap">
+                        <img src="~/images/icon-person.svg" alt="" width="18" height="18" />
+                        <input asp-for="NomeCliente" type="text" placeholder="Seu nome completo" autocomplete="name" />
+                    </div>
+                    <span asp-validation-for="NomeCliente" class="reservation-field-error"></span>
+                </div>
+                <div class="reservation-secondary-actions">
+                    <a asp-action="Index" class="reservation-button reservation-button-light">Cancelar</a>
+                    <button type="submit" class="reservation-button reservation-button-orange">
+                        @(editando ? "Salvar alterações" : "Confirmar reserva")
+                        <img src="~/images/icon-arrow.svg" alt="" width="17" height="17" />
+                    </button>
+                </div>
+            </div>
+
+            <aside class="reservation-summary-card reservation-secondary-summary" aria-label="Resumo da reserva" aria-live="polite">
+                <p class="reservation-summary-eyebrow">Resumo da reserva</p>
+                <img id="summary-image"
+                     class="reservation-summary-image"
+                     src="@imagemInicial"
+                     alt="@(quadraSelecionada?.ImagemUrl is not null ? $"Foto da quadra {quadraSelecionada.Nome}" : "")"
+                     width="2848"
+                     height="1072" />
+                <div class="reservation-summary-court">
+                    <h2 id="summary-court-name">@(quadraSelecionada?.Nome ?? "Escolha uma quadra")</h2>
+                    <p id="summary-court-type">@(quadraSelecionada is null ? "Selecione uma opção para ver os detalhes." : quadraSelecionada.Tipo.Nome())</p>
+                </div>
+                <div class="reservation-summary-details">
+                    <div>
+                        <img src="~/images/icon-calendar-light.svg" alt="" width="18" height="18" />
+                        <span><small>Data</small><strong id="summary-date">@(Model.Data?.ToString("dd/MM/yyyy") ?? "A escolher")</strong></span>
+                    </div>
+                    <div>
+                        <img src="~/images/icon-clock-light.svg" alt="" width="18" height="18" />
+                        <span><small>Horário</small><strong id="summary-time">@(Model.Hora?.ToString("HH:mm") ?? "A definir")</strong></span>
+                    </div>
+                </div>
+                <div class="reservation-divider reservation-divider-dark"></div>
+                <div class="reservation-total">
+                    <span><strong>Total estimado</strong><small id="summary-duration">@($"{Model.DuracaoHoras ?? 1} {(Model.DuracaoHoras == 1 ? "hora" : "horas")} de quadra")</small></span>
+                    <strong id="summary-price">@((quadraSelecionada?.PrecoHora * (Model.DuracaoHoras ?? 1) ?? 0).ToString("C"))</strong>
+                </div>
+                <p id="summary-note" class="reservation-summary-note">@(editando ? "Confira os dados antes de salvar." : "O valor é calculado automaticamente pela duração e preço da quadra.")</p>
+            </aside>
+        </form>
+    }
+</section>
+
+@if (quadras.Count > 0)
+{
+    <script>
+        (() => {
+            const form = document.querySelector(".reservation-secondary-form");
+            const court = document.getElementById("QuadraId");
+            const durationInput = document.getElementById("DuracaoHoras");
+            const dateInput = document.getElementById("Data");
+            const timeInput = document.getElementById("Hora");
+            const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+            const updateSummary = () => {
+                const selected = court.options[court.selectedIndex];
+                const hasCourt = selected && selected.value;
+                const duration = Math.max(1, Number.parseInt(durationInput.value, 10) || 1);
+                document.getElementById("summary-court-name").textContent = hasCourt ? selected.dataset.name : "Escolha uma quadra";
+                document.getElementById("summary-court-type").textContent = hasCourt ? selected.dataset.type : "Selecione uma opção para ver os detalhes.";
+                document.getElementById("summary-image").src = hasCourt ? selected.dataset.image : "/images/reservation-court.png";
+                document.getElementById("summary-image").alt = hasCourt ? selected.dataset.imageAlt : "";
+                document.getElementById("summary-price").textContent = currency.format(hasCourt ? Number(selected.dataset.price) * duration : 0);
+                document.getElementById("summary-date").textContent = dateInput.value
+                    ? new Date(`${dateInput.value}T00:00:00`).toLocaleDateString("pt-BR")
+                    : "A escolher";
+                document.getElementById("summary-time").textContent = timeInput.value || "A definir";
+                document.getElementById("summary-duration").textContent = `${duration} ${duration === 1 ? "hora" : "horas"} de quadra`;
+            };
+
+            form.addEventListener("input", updateSummary);
+            form.addEventListener("change", updateSummary);
+            updateSummary();
+        })();
+    </script>
+}

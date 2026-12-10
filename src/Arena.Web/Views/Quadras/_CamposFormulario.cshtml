@@ -1,0 +1,123 @@
+@model QuadraViewModel
+@using Arena.Domain.Enums
+@if (!ViewData.ModelState.IsValid)
+{
+    <p class="court-field-error" role="alert" style="font-size: 13px">A quadra não foi salva. Revise os campos em vermelho (se enviou foto, selecione-a de novo).</p>
+}
+<div asp-validation-summary="ModelOnly" class="court-validation-summary" role="alert"></div>
+<div class="court-field">
+    <label asp-for="Nome"></label>
+    <input asp-for="Nome" class="court-input" placeholder="Ex.: Quadra Central" autocomplete="off" />
+    <span asp-validation-for="Nome" class="court-field-error"></span>
+</div>
+<div class="court-form-grid">
+    <div class="court-field">
+        <label asp-for="Tipo"></label>
+        <select asp-for="Tipo" class="court-input">
+            <option value="">Selecione uma modalidade</option>
+            @foreach (var tipo in Enum.GetValues<TipoQuadra>())
+            {
+                <option value="@tipo">@tipo.Nome()</option>
+            }
+        </select>
+        <span asp-validation-for="Tipo" class="court-field-error"></span>
+    </div>
+    <div class="court-field">
+        <label asp-for="Capacidade"></label>
+        <input asp-for="Capacidade" class="court-input" type="number" min="1" max="1000" placeholder="Ex.: 14" />
+        <span asp-validation-for="Capacidade" class="court-field-error"></span>
+    </div>
+    <div class="court-field">
+        <label asp-for="TipoPiso"></label>
+        <select asp-for="TipoPiso" class="court-input">
+            <option value="">Selecione um tipo de piso</option>
+            @foreach (var piso in Enum.GetValues<TipoPiso>())
+            {
+                <option value="@piso">@piso.Nome()</option>
+            }
+        </select>
+        <span asp-validation-for="TipoPiso" class="court-field-error"></span>
+    </div>
+    <div class="court-field">
+        <label asp-for="PrecoHora"></label>
+        <input asp-for="PrecoHora" class="court-input" inputmode="decimal" placeholder="R$ 0,00" />
+        <span asp-validation-for="PrecoHora" class="court-field-error"></span>
+    </div>
+    <div class="court-field">
+        <label asp-for="HorarioAbertura"></label>
+        <input asp-for="HorarioAbertura" class="court-input" type="time" />
+        <span asp-validation-for="HorarioAbertura" class="court-field-error"></span>
+    </div>
+    <div class="court-field">
+        <label asp-for="HorarioFechamento"></label>
+        <input asp-for="HorarioFechamento" class="court-input" type="time" />
+        <span asp-validation-for="HorarioFechamento" class="court-field-error"></span>
+    </div>
+</div>
+<label class="court-active-toggle">
+    <input asp-for="Ativa" />
+    <span>Quadra ativa <small>Aceita novas reservas</small></span>
+</label>
+<div class="court-field">
+    <label asp-for="Foto"></label>
+    <div class="court-upload">
+        <input asp-for="Foto"
+               class="court-upload-input"
+               type="file"
+               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+               aria-describedby="photo-help" />
+        <label asp-for="Foto" class="court-upload-label">
+            <span class="court-upload-icon"><img src="~/images/icon-upload.svg" alt="" width="20" height="20" /></span>
+            <span class="court-upload-copy">
+                <strong data-upload-title>Clique para adicionar uma foto</strong>
+                <small id="photo-help">JPG ou PNG · até 5 MB</small>
+            </span>
+            <span class="court-upload-action">Selecionar foto</span>
+        </label>
+    </div>
+    <span asp-validation-for="Foto" class="court-field-error"></span>
+</div>
+<div class="court-current-image" data-photo-preview hidden="@(Model.ImagemUrl is null ? "hidden" : null)">
+    <img src="@Model.ImagemUrl" alt="@(Model.ImagemUrl is not null ? "Foto atual da quadra" : "Pré-visualização da nova foto")" data-preview-image />
+    @if (Model.ImagemUrl is not null)
+    {
+        <div>
+            <strong>Foto atual</strong>
+            <label class="court-remove-image">
+                <input asp-for="RemoverImagem" />
+                Remover foto atual
+            </label>
+            <span asp-validation-for="RemoverImagem" class="court-field-error"></span>
+        </div>
+    }
+</div>
+<details class="court-url-option">
+    <summary>Ou informe um endereço público de imagem</summary>
+    <label asp-for="UrlImagem"></label>
+    <input asp-for="UrlImagem" class="court-input" type="url" placeholder="https://..." autocomplete="url" />
+    <span asp-validation-for="UrlImagem" class="court-field-error"></span>
+</details>
+<script>
+    (() => {
+        const input = document.getElementById("Foto");
+        const title = document.querySelector("[data-upload-title]");
+        const preview = document.querySelector("[data-photo-preview]");
+        const previewImage = document.querySelector("[data-preview-image]");
+        let previewUrl;
+
+        if (!input || !title) return;
+
+        input.addEventListener("change", () => {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            title.textContent = file.name;
+            if (previewImage && preview) {
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                previewUrl = URL.createObjectURL(file);
+                previewImage.src = previewUrl;
+                preview.hidden = false;
+            }
+        });
+    })();
+</script>

@@ -1,0 +1,33 @@
+@model QuadraViewModel
+@{
+    ViewData["Title"] = "Editar quadra";
+}
+<div class="court-page-content court-edit-page">
+    <header class="court-intro court-edit-intro">
+        <p class="court-eyebrow"><span aria-hidden="true"></span> Gestão de quadras</p>
+        <div class="court-intro-row">
+            <h1>Atualize seu<br />espaço.</h1>
+            <p>Revise os dados, horários e imagens desta quadra.</p>
+        </div>
+        <div class="court-intro-divider"></div>
+    </header>
+    <section class="court-form-card court-edit-card" aria-labelledby="edit-court-title">
+        <div class="court-form-heading">
+            <span class="court-form-plus" aria-hidden="true">+</span>
+            <div>
+                <p>Editar espaço</p>
+                <h2 id="edit-court-title">Dados da quadra</h2>
+                <span>Os campos com * são obrigatórios.</span>
+            </div>
+        </div>
+        <div class="court-divider"></div>
+        <form method="post" asp-action="Editar" asp-route-id="@ViewContext.RouteData.Values["id"]" enctype="multipart/form-data" class="court-form">
+            @await Html.PartialAsync("_CamposFormulario", Model)
+            <div class="court-divider court-actions-divider"></div>
+            <div class="court-form-actions">
+                <a asp-action="Index" class="court-button court-button-quiet">Cancelar</a>
+                <button class="court-button court-button-orange" type="submit">Salvar alterações <span aria-hidden="true">→</span></button>
+            </div>
+        </form>
+    </section>
+</div>

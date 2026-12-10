@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17
+    container_name: arena-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: arena
+      POSTGRES_USER: arena
+      POSTGRES_PASSWORD: arena_dev   # senha local de exemplo; não usar fora do desenvolvimento
+    ports:
+      - "127.0.0.1:5434:5432"        # exposto só na máquina local
+    volumes:
+      - arena-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arena -d arena"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  arena-pgdata:

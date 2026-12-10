@@ -1,0 +1,145 @@
+@model IReadOnlyList<Arena.Domain.Entities.Quadra>
+@{
+    ViewData["Title"] = "Início";
+    var quadrasAtivas = Model.Where(quadra => quadra.Ativa).ToArray();
+    var modalidades = quadrasAtivas
+        .Select(quadra => quadra.Tipo.Nome())
+        .Distinct()
+        .ToArray();
+    var menorPreco = quadrasAtivas.Length > 0
+        ? quadrasAtivas.Min(quadra => quadra.PrecoHora)
+        : (decimal?)null;
+}
+
+<section class="home-intro" aria-labelledby="hero-title">
+    <div class="home-hero">
+        <div class="home-hero-copy">
+            <p class="home-eyebrow"><span aria-hidden="true"></span> Esporte sem complicação</p>
+            <h1 id="hero-title">Sua próxima<br />partida começa<br /><span>aqui.</span></h1>
+            <p class="home-hero-description">Compare quadras, estruturas e modalidades. Escolha o horário e reserve sem criar conta.</p>
+            <div class="home-hero-actions">
+                <a asp-controller="Reservas" asp-action="Criar" class="home-button home-button-accent">
+                    Reservar uma quadra <span aria-hidden="true">→</span>
+                </a>
+                <a asp-controller="Quadras" asp-action="Criar" class="home-hero-link">Cadastrar quadra <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+    </div>
+    <div class="home-quick-facts" aria-label="Informações da Arena">
+        <div class="home-fact">
+            <span class="home-fact-icon">@quadrasAtivas.Length.ToString("00")</span>
+            <span class="home-fact-copy">
+                <strong>Quadras disponíveis</strong>
+                <span>@(modalidades.Length > 0 ? string.Join(", ", modalidades) : "Cadastre uma quadra para começar")</span>
+            </span>
+        </div>
+        <div class="home-fact">
+            <span class="home-fact-icon">R$</span>
+            <span class="home-fact-copy">
+                <strong>@(menorPreco.HasValue ? $"A partir de {menorPreco.Value.ToString("C")}/h" : "Preço por hora")</strong>
+                <span>@(menorPreco.HasValue ? "Veja o valor de cada quadra" : "Consulte após cadastrar")</span>
+            </span>
+        </div>
+        <div class="home-fact">
+            <span class="home-fact-icon" aria-hidden="true">↗</span>
+            <span class="home-fact-copy">
+                <strong>Reserva sem login</strong>
+                <span>Escolha quadra, data e horário</span>
+            </span>
+        </div>
+        <a class="home-button home-button-dark" href="#catalogo">Ver quadras <span aria-hidden="true">↓</span></a>
+    </div>
+</section>
+
+<section id="catalogo" class="home-catalog" aria-labelledby="catalog-title">
+    <div class="home-section-heading">
+        <div>
+            <p class="home-section-eyebrow">O catálogo</p>
+            <h2 id="catalog-title">Quadras prontas para o jogo</h2>
+        </div>
+        <p>Conheça os espaços, compare os valores e escolha a quadra para a sua próxima partida.</p>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="home-empty-state">
+            <span class="home-empty-icon" aria-hidden="true">
+                <img src="~/images/court-lines.svg" alt="" width="22" height="22" />
+            </span>
+            <h3>Nenhuma quadra cadastrada ainda</h3>
+            <p>Assim que uma quadra for cadastrada, ela aparecerá aqui para você conhecer e reservar.</p>
+            <a asp-controller="Quadras" asp-action="Criar" class="home-button home-button-dark">Cadastrar a primeira quadra <span aria-hidden="true">→</span></a>
+        </div>
+    }
+    else
+    {
+        <ul class="home-court-grid">
+            @foreach (var quadra in Model)
+            {
+                var imagemPadrao = quadra.Tipo switch
+                {
+                    Arena.Domain.Enums.TipoQuadra.Futsal => Url.Content("~/images/court-central.png"),
+                    Arena.Domain.Enums.TipoQuadra.BeachTennis => Url.Content("~/images/court-arena-areia.png"),
+                    _ => Url.Content("~/images/court-linha-3.png")
+                };
+                var descricaoImagem = quadra.ImagemUrl is not null
+                    ? $"Foto da quadra {quadra.Nome}"
+                    : $"Imagem ilustrativa para quadra de {quadra.Tipo.Nome()}";
+                <li class="home-court-card">
+                    <div class="home-court-image-wrap">
+                        <img class="home-court-image" src="@(quadra.ImagemUrl ?? imagemPadrao)" alt="@descricaoImagem" loading="lazy" decoding="async" />
+                        <span class="home-court-type">@quadra.Tipo.Nome()</span>
+                        @if (!quadra.Ativa)
+                        {
+                            <span class="home-court-status">Indisponível</span>
+                        }
+                    </div>
+                    <div class="home-court-content">
+                        <div class="home-court-heading">
+                            <div>
+                                <h3>@quadra.Nome</h3>
+                                <p>@quadra.Tipo.Nome()</p>
+                            </div>
+                            <strong>@quadra.PrecoHora.ToString("C")<span>por hora</span></strong>
+                        </div>
+                        <div class="home-court-actions">
+                            <span>@(quadra.Ativa ? "Pronta para reservar" : "Temporariamente inativa")</span>
+                            @if (quadra.Ativa)
+                            {
+                                <a asp-controller="Reservas" asp-action="Criar" asp-route-quadraId="@quadra.Id" class="home-button home-button-dark">Reservar <span aria-hidden="true">→</span></a>
+                            }
+                            else
+                            {
+                                <span class="home-court-disabled">Indisponível</span>
+                            }
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    <div class="home-catalog-cta">
+        <a asp-controller="Quadras" asp-action="Criar" class="home-button home-button-outline">Cadastrar minha quadra <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+
+<section class="home-how-it-works" aria-labelledby="how-title">
+    <div class="home-how-intro">
+        <p class="home-section-eyebrow">Da escolha ao jogo</p>
+        <h2 id="how-title">Menos conversa no grupo. Mais tempo em quadra.</h2>
+        <p>Encontre a quadra certa, combine o horário com a turma e faça sua reserva sem login.</p>
+    </div>
+    <ol class="home-steps">
+        <li>
+            <span>01</span>
+            <div><strong>Escolha a quadra</strong><p>Compare as modalidades e os preços por hora.</p></div>
+        </li>
+        <li>
+            <span>02</span>
+            <div><strong>Reserve no seu horário</strong><p>Escolha a data e o horário da sua partida.</p></div>
+        </li>
+        <li>
+            <span>03</span>
+            <div><strong>Acompanhe suas reservas</strong><p>Veja tudo o que já está marcado em um só lugar.</p></div>
+        </li>
+    </ol>
+</section>

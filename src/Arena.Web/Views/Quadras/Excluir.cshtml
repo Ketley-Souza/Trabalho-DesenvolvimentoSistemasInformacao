@@ -1,0 +1,13 @@
+@model Quadra
+@{
+    ViewData["Title"] = "Excluir quadra";
+}
+<section class="confirm-card" aria-labelledby="confirm-title">
+    <p class="eyebrow">Remover espaço</p>
+    <h1 id="confirm-title">Excluir quadra</h1>
+    <p>Excluir <strong>@Model.Nome</strong> (@Model.Tipo.Nome(), @Model.PrecoHora.ToString("C") por hora)? Essa ação não pode ser desfeita.</p>
+    <form method="post" asp-action="Excluir" asp-route-id="@Model.Id" class="form-actions">
+        <button type="submit" class="button button-danger">Excluir quadra</button>
+        <a asp-action="Index" class="text-link">Cancelar</a>
+    </form>
+</section>

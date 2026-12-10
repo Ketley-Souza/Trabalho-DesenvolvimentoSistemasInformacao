@@ -1,0 +1,84 @@
+# VS Code com a extensão REST Client. Suba o site antes (porta 5080).
+# Ajuste quadraId para uma quadra ativa (veja o número em /Quadras/Editar/{id}).
+@host = http://localhost:5080
+@quadraId = 1
+@data = 2027-04-20
+
+### 1. Listar (200)
+GET {{host}}/api/reservas
+
+### 2. Criar (201 com Location)
+# @name criar
+POST {{host}}/api/reservas
+Content-Type: application/json
+
+{
+  "quadraId": {{quadraId}},
+  "nomeCliente": "Maria Silva",
+  "inicio": "{{data}}T19:00:00",
+  "duracaoHoras": 2
+}
+
+###
+@id = {{criar.response.body.$.id}}
+
+### 3. Obter a reserva criada (200)
+GET {{host}}/api/reservas/{{id}}
+
+### 4. Conflito de horário (400)
+POST {{host}}/api/reservas
+Content-Type: application/json
+
+{
+  "quadraId": {{quadraId}},
+  "nomeCliente": "João",
+  "inicio": "{{data}}T20:00:00",
+  "duracaoHoras": 1
+}
+
+### 5. Data passada (400)
+POST {{host}}/api/reservas
+Content-Type: application/json
+
+{
+  "quadraId": {{quadraId}},
+  "nomeCliente": "João",
+  "inicio": "2020-01-01T10:00:00",
+  "duracaoHoras": 1
+}
+
+### 6. Sem campos obrigatórios (400)
+POST {{host}}/api/reservas
+Content-Type: application/json
+
+{
+  "nomeCliente": "João"
+}
+
+### 7. Atualizar (200)
+PUT {{host}}/api/reservas/{{id}}
+Content-Type: application/json
+
+{
+  "quadraId": {{quadraId}},
+  "nomeCliente": "Maria Silva",
+  "inicio": "{{data}}T20:00:00",
+  "duracaoHoras": 1
+}
+
+### 8. Atualizar inexistente (404)
+PUT {{host}}/api/reservas/999999
+Content-Type: application/json
+
+{
+  "quadraId": {{quadraId}},
+  "nomeCliente": "Maria Silva",
+  "inicio": "{{data}}T08:00:00",
+  "duracaoHoras": 1
+}
+
+### 9. Excluir (200)
+DELETE {{host}}/api/reservas/{{id}}
+
+### 10. Obter a excluída (404)
+GET {{host}}/api/reservas/{{id}}

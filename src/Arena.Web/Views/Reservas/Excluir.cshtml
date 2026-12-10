@@ -1,0 +1,63 @@
+@model Reserva
+@using Arena.Domain.Enums
+@{
+    ViewData["Title"] = "Excluir reserva";
+    var imagemPadrao = Model.Quadra?.Tipo switch
+    {
+        TipoQuadra.Futsal => Url.Content("~/images/court-central.png"),
+        TipoQuadra.BeachTennis => Url.Content("~/images/court-arena-areia.png"),
+        _ => Url.Content("~/images/court-linha-3.png")
+    };
+    var termina = Model.Inicio.AddHours(Model.DuracaoHoras);
+}
+<section class="reservation-page-content reservation-secondary-page" aria-labelledby="delete-reservation-title">
+    <header class="reservation-intro">
+        <p class="reservation-eyebrow"><span aria-hidden="true"></span> Central de reservas</p>
+        <div class="reservation-intro-row">
+            <h1 id="delete-reservation-title">Cancelar esta reserva?</h1>
+            <p>Revise os dados abaixo antes de confirmar. Esta ação não pode ser desfeita.</p>
+        </div>
+        <div class="reservation-intro-divider"></div>
+    </header>
+
+    <div class="reservation-delete-layout">
+        <article class="reservation-delete-card">
+            <div class="reservation-delete-heading">
+                <span class="reservation-delete-icon" aria-hidden="true">
+                    <img src="~/images/icon-calendar.svg" alt="" width="22" height="22" />
+                </span>
+                <div>
+                    <p>Confirmação de exclusão</p>
+                    <h2>Você está removendo uma reserva</h2>
+                </div>
+            </div>
+            <p class="reservation-delete-warning">Ao confirmar, a reserva será excluída permanentemente da agenda.</p>
+            <dl class="reservation-delete-details">
+                <div><dt>Responsável</dt><dd>@Model.NomeCliente</dd></div>
+                <div><dt>Quadra</dt><dd>@(Model.Quadra?.Nome ?? "Quadra indisponível")</dd></div>
+                <div><dt>Data</dt><dd>@Model.Inicio.ToString("dddd, dd 'de' MMMM 'de' yyyy")</dd></div>
+                <div><dt>Horário</dt><dd>@Model.Inicio.ToString("HH:mm")–@termina.ToString("HH:mm") · @Model.DuracaoHoras h</dd></div>
+                <div><dt>Valor da reserva</dt><dd>@Model.ValorTotal.ToString("C")</dd></div>
+            </dl>
+            <form method="post" asp-action="Excluir" asp-route-id="@Model.Id" class="reservation-delete-actions">
+                <a asp-action="Index" class="reservation-button reservation-button-light">Manter reserva</a>
+                <button type="submit" class="reservation-button reservation-button-danger">
+                    Excluir reserva
+                    <span aria-hidden="true">→</span>
+                </button>
+            </form>
+        </article>
+        <aside class="reservation-summary-card reservation-delete-summary" aria-label="Quadra reservada">
+            <p class="reservation-summary-eyebrow">Detalhes do espaço</p>
+            <img class="reservation-summary-image"
+                 src="@(Model.Quadra?.ImagemUrl ?? imagemPadrao)"
+                 alt="@(Model.Quadra?.ImagemUrl is not null ? $"Foto da quadra {Model.Quadra.Nome}" : "")"
+                 width="2848"
+                 height="1072" />
+            <div class="reservation-summary-court">
+                <h2>@(Model.Quadra?.Nome ?? "Quadra indisponível")</h2>
+                <p>@(Model.Quadra is null ? "Os dados da quadra não estão disponíveis." : $"{Model.Quadra.Tipo.Nome()} · {Model.Quadra.PrecoHora.ToString("C")}/h")</p>
+            </div>
+        </aside>
+    </div>
+</section>

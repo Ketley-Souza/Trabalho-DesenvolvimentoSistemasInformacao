@@ -1,0 +1,98 @@
+@model QuadrasIndexViewModel
+@using Arena.Domain.Enums
+@{
+    ViewData["Title"] = "Quadras";
+}
+<div class="court-page-content">
+    <header class="court-intro">
+        <p class="court-eyebrow"><span aria-hidden="true"></span> Gestão de quadras</p>
+        <div class="court-intro-row">
+            <h1>Mais quadras,<br />mais jogo.</h1>
+            <p>Cadastre novos espaços e acompanhe as quadras que já estão no catálogo.</p>
+        </div>
+        <div class="court-intro-divider"></div>
+    </header>
+
+    <section class="court-management" aria-label="Cadastro e catálogo de quadras">
+        <div class="court-form-card" id="cadastro">
+            <div class="court-form-heading">
+                <span class="court-form-plus" aria-hidden="true">+</span>
+                <div>
+                    <p>Novo espaço</p>
+                    <h2>Cadastrar quadra</h2>
+                    <span>Os campos com * são obrigatórios.</span>
+                </div>
+            </div>
+            <div class="court-divider"></div>
+            <form method="post" asp-action="Criar" asp-fragment="cadastro" enctype="multipart/form-data" class="court-form">
+                @await Html.PartialAsync("_CamposFormulario", Model.Formulario)
+                <div class="court-divider court-actions-divider"></div>
+                <div class="court-form-actions">
+                    <button class="court-button court-button-quiet" type="reset">Limpar campos</button>
+                    <button class="court-button court-button-orange" type="submit">Cadastrar quadra <span aria-hidden="true">→</span></button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="court-catalog" aria-labelledby="court-catalog-title">
+            <p class="court-catalog-eyebrow">Catálogo de quadras</p>
+            <div class="court-catalog-heading">
+                <h2 id="court-catalog-title">Quadras cadastradas</h2>
+                <span>@Model.Quadras.Count quadra@(Model.Quadras.Count == 1 ? "" : "s")</span>
+            </div>
+            @if (Model.Quadras.Count == 0)
+            {
+                <div class="court-catalog-empty">
+                    <h3>Nenhuma quadra cadastrada</h3>
+                    <p>Preencha o formulário para incluir o primeiro espaço no catálogo.</p>
+                </div>
+            }
+            else
+            {
+                <ul class="court-catalog-list">
+                    @foreach (var quadra in Model.Quadras)
+                    {
+                        var imagemPadrao = quadra.Tipo switch
+                        {
+                            TipoQuadra.Futsal => Url.Content("~/images/quadras-central.png"),
+                            TipoQuadra.BeachTennis => Url.Content("~/images/quadras-areia.png"),
+                            _ => Url.Content("~/images/quadras-linha3.png")
+                        };
+                        var imagem = quadra.ImagemUrl ?? imagemPadrao;
+                        var detalhes = quadra.Capacidade.HasValue && quadra.TipoPiso.HasValue
+                            ? $"{quadra.Capacidade.Value} pessoas · {quadra.TipoPiso.Value.Nome()}"
+                            : "Capacidade ou piso pendente";
+                        var horario = quadra.HorarioAbertura.HasValue && quadra.HorarioFechamento.HasValue
+                            ? $"{quadra.HorarioAbertura.Value:HH:mm}–{quadra.HorarioFechamento.Value:HH:mm}"
+                            : "Horários pendentes";
+                        <li class="court-catalog-item">
+                            <img src="@imagem"
+                                 alt="@(quadra.ImagemUrl is not null ? $"Foto da quadra {quadra.Nome}" : $"Imagem ilustrativa para {quadra.Nome}")"
+                                 loading="lazy"
+                                 decoding="async" />
+                            <div class="court-catalog-details">
+                                <h3>@quadra.Nome</h3>
+                                <p>@quadra.Tipo.Nome() · @quadra.PrecoHora.ToString("C")/h</p>
+                                <p>@detalhes</p>
+                                <p>@horario</p>
+                            </div>
+                            <span class="court-catalog-status @(quadra.Ativa ? "" : "is-inactive")">@(quadra.Ativa ? "Ativa" : "Inativa")</span>
+                            <nav class="court-catalog-actions" aria-label="Ações para @quadra.Nome">
+                                <a asp-action="Editar" asp-route-id="@quadra.Id">Editar</a>
+                                <a asp-action="Excluir" asp-route-id="@quadra.Id">Excluir</a>
+                                @if (quadra.Ativa)
+                                {
+                                    <a asp-controller="Reservas" asp-action="Criar" asp-route-quadraId="@quadra.Id">Reservar</a>
+                                }
+                            </nav>
+                        </li>
+                    }
+                </ul>
+            }
+            <div class="court-catalog-note">
+                <h3>Horários de reserva</h3>
+                <p>O horário de funcionamento define quando a quadra pode ser reservada.</p>
+            </div>
+        </aside>
+    </section>
+</div>
