@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Arena - sistema de reservas de quadras
 
 ## Identificação
@@ -100,6 +99,4 @@ O arquivo `requests.http` traz essas e outras chamadas, para a extensão REST Cl
 ## Limitações conhecidas
 
 - Não há login: use apenas em ambiente local.
-=======
-# Trabalho-DesenvolvimentoSistemasInformacao
->>>>>>> 89ffe0c27b37a0ae4437c24709041d044c93c0f4
+
